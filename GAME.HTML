@@ -1,0 +1,1 @@
+`<!DOCTYPE html><html><body><h1>猜數字</h1><p id="msg">請輸入1到10</p><input id="guess" type="number"><button onclick="check()">猜</button><script>const target=Math.floor(Math.random()*10)+1;function check(){let g=document.getElementById('guess').value;let m=document.getElementById('msg');m.innerText=g==target?'答對了！':g>target?'太大了':'太小了';}</script></body></html>`
