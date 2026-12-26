@@ -1,1 +1,694 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>貪食蛇大亂鬥3D</title><style>body{margin:0;overflow:hidden;background:#0b1020;color:#fff;font-family:sans-serif}#ui{position:fixed;top:10px;left:10px;z-index:2;background:#0008;padding:12px;border-radius:14px}button{font-size:18px;padding:8px 18px;border:0;border-radius:999px;background:#35d07f;color:#fff}a{color:#9be7ff}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head><body><div id="ui"><b>貪食蛇大亂鬥 3D</b><div id="score">分數 0</div><button onclick="start()">重新開始</button> <a href="index.html">回首頁</a><div>方向鍵或滑動轉彎</div></div><script>let scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,1000),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);camera.position.set(0,28,28);camera.lookAt(0,0,0);scene.add(new THREE.AmbientLight(0xffffff,.8));let sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(10,20,10);scene.add(sun);let ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x1d3b24}));ground.rotation.x=-Math.PI/2;scene.add(ground);let grid=new THREE.GridHelper(40,20,0x66ff99,0x2a5a35);scene.add(grid);let snake=[],bots=[],food,dir,score,timer;function cube(x,z,color,s=1){let m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),new THREE.MeshStandardMaterial({color}));m.position.set(x,s/2,z);scene.add(m);return m}function makeFood(){if(food)scene.remove(food);food=cube(Math.floor(Math.random()*19)-9,Math.floor(Math.random()*19)-9,0xff3355,.8)}function start(){snake.forEach(s=>scene.remove(s.mesh));bots.forEach(b=>b.body.forEach(s=>scene.remove(s.mesh)));snake=[];bots=[];dir={x:1,z:0};score=0;for(let i=0;i<5;i++)snake.push({x:-i,z:0,mesh:cube(-i,0,i?0x35d07f:0xb6ff5e)});for(let b=0;b<3;b++){let body=[],y=-6+b*6;for(let i=0;i<5;i++)body.push({x:5-i,z:y,mesh:cube(5-i,y,[0xffaa00,0x33aaff,0xff66cc][b])});bots.push({body,dir:{x:-1,z:0}})}makeFood();clearInterval(timer);timer=setInterval(tick,180);document.getElementById('score').innerText='分數 0'}function move(body,d){let h={x:body[0].x+d.x,z:body[0].z+d.z};if(h.x<-10||h.x>10||h.z<-10||h.z>10)return false;let tail=body.pop();tail.x=h.x;tail.z=h.z;tail.mesh.position.set(h.x,.5,h.z);body.unshift(tail);return true}function tick(){if(!move(snake,dir)){clearInterval(timer);alert('撞牆了，分數 '+score);return}if(snake[0].x===food.position.x&&snake[0].z===food.position.z){score+=10;document.getElementById('score').innerText='分數 '+score;let t=snake[snake.length-1];snake.push({x:t.x,z:t.z,mesh:cube(t.x,t.z,0x35d07f)});makeFood()}bots.forEach(b=>{if(Math.random()<.25){let ds=[{x:1,z:0},{x:-1,z:0},{x:0,z:1},{x:0,z:-1}];b.dir=ds[Math.floor(Math.random()*4)]}if(!move(b.body,b.dir))b.dir={x:-b.dir.x,z:-b.dir.z}})}document.addEventListener('keydown',e=>{if(e.key==='ArrowUp')dir={x:0,z:-1};if(e.key==='ArrowDown')dir={x:0,z:1};if(e.key==='ArrowLeft')dir={x:-1,z:0};if(e.key==='ArrowRight')dir={x:1,z:0}});let sx,sy;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy))dir={x:dx>0?1:-1,z:0};else dir={x:0,z:dy>0?1:-1}});function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}start();animate();</script></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant" style="zoom: 1;"><head><style>html img,html video,html canvas{height:revert-layer}@layer base{:where(button,[role=button],[role=tab],[role=menuitem],[role=option],[role=switch],[role=checkbox],[role=radio],a[href],summary,select,input:is([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=submit],[type=button],[type=reset])){cursor:pointer}:where(:disabled,[aria-disabled=true]){cursor:not-allowed}@media (hover:hover){:where(button,[role=button],[role=tab],[role=menuitem],[role=option]):where(:hover:not(:disabled,[aria-disabled=true])){background-image:linear-gradient(color-mix(in srgb,currentColor 9%,transparent),color-mix(in srgb,currentColor 9%,transparent))}}:where(button,[role=button],[role=tab],[role=menuitem],[role=option]):where(:active:not(:disabled,[aria-disabled=true])){background-image:linear-gradient(color-mix(in srgb,currentColor 16%,transparent),color-mix(in srgb,currentColor 16%,transparent))}:where(:focus-visible){outline:2px solid var(--space-accent,var(--accent,Highlight));outline-offset:2px}:where(body){overflow-wrap:break-word}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>貪食蛇大亂鬥3D完整版</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07131f;color:#eef7ff;
+    font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  #game{position:fixed;inset:0;touch-action:none}
+  #game canvas{display:block}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  #stats{top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;background:rgba(4,18,28,.72);
+    border:1px solid rgba(120,220,255,.35);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px)}
+  #stats .big{font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  #stats .small{font-size:13px;color:#a9d6ea;font-variant-numeric:tabular-nums}
+  #board{top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:148px;background:rgba(4,18,28,.72);
+    border:1px solid rgba(255,210,110,.35);border-radius:14px;padding:8px 11px;backdrop-filter:blur(6px)}
+  #board h3{margin:0 0 5px;font-size:13px;color:#ffd76e;letter-spacing:.12em}
+  #board ol{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+  #board li{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  #board li.me{color:#8dff9a;font-weight:800}
+  #board .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  #minimap{right:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);
+    width:104px;height:104px;border-radius:50%;background:rgba(4,18,28,.66);
+    border:1px solid rgba(120,220,255,.4)}
+  #topbtns{top:calc(env(safe-area-inset-top,0px) + 96px);left:10px;display:flex;gap:8px;pointer-events:auto}
+  .iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(150,225,255,.5);
+    background:rgba(4,18,28,.75);color:#dff4ff;font-size:19px;cursor:pointer}
+  .iconbtn:active{transform:scale(.94)}
+  #warn{top:16%;left:50%;transform:translateX(-50%);font-size:22px;font-weight:900;color:#ff5d5d;
+    text-shadow:0 2px 10px #000;opacity:0;transition:opacity .15s;white-space:nowrap}
+  #toast{top:22%;left:50%;transform:translateX(-50%);font-size:20px;font-weight:900;color:#ffe27a;
+    text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s;white-space:nowrap}
+  /* touch controls */
+  #joy{position:fixed;z-index:6;left:18px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+    width:128px;height:128px;border-radius:50%;background:rgba(10,35,52,.45);
+    border:2px solid rgba(140,225,255,.45);touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#b8ffb0,#35d07f 65%,#1d9e5c);
+    transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+  #boost{position:fixed;z-index:6;right:20px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 26px);
+    width:96px;height:96px;border-radius:50%;border:3px solid rgba(255,220,130,.8);
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,#ff9d2e 65%,#e56b00);color:#4a2400;
+    font-size:19px;font-weight:900;cursor:pointer;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #boost.on{transform:scale(.92);filter:brightness(1.25)}
+  /* overlays */
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+    background:rgba(3,10,18,.45);padding:16px}
+  .overlay.hidden{display:none}
+  .card{max-width:430px;width:100%;text-align:center;background:rgba(6,24,38,.92);
+    border:1px solid rgba(130,225,255,.45);border-radius:22px;padding:22px 20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.6);max-height:92dvh;overflow:auto}
+  .card h1{margin:0 0 4px;font-size:31px;line-height:1.2;
+    background:linear-gradient(90deg,#8dff9a,#5ee7ff,#ffd76e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card h2{margin:0 0 6px;font-size:28px}
+  .card p{margin:7px 0;color:#bfe2f2;font-size:15px;line-height:1.65}
+  .rules{text-align:left;margin:12px auto 4px;max-width:340px;font-size:14.5px;line-height:1.75;color:#dff2fc}
+  .rules b{color:#ffd76e}
+  .mainbtn{display:block;width:100%;min-height:58px;margin-top:14px;border:0;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,#5ee787,#22b866);color:#fff;font-size:21px;font-weight:900;
+    box-shadow:0 8px 22px rgba(34,184,102,.45)}
+  .mainbtn:active{transform:scale(.97)}
+  .subbtn{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:999px;cursor:pointer;
+    background:transparent;border:2px solid rgba(140,225,255,.6);color:#bfeaff;font-size:16px;font-weight:700}
+  .subbtn:active{transform:scale(.97)}
+  .result{display:flex;justify-content:space-around;margin:14px 0 2px}
+  .result div b{display:block;font-size:27px;color:#ffd76e;font-variant-numeric:tabular-nums}
+  .result div span{font-size:13px;color:#a9d6ea}
+  #err{position:fixed;z-index:99;left:10px;right:10px;top:10px;display:none;background:#7a1220;color:#fff;
+    padding:12px;border-radius:12px;font-size:14px;white-space:pre-wrap}
+  @media (max-width:560px){
+    #board{width:126px;font-size:12px}
+    #stats .big{font-size:19px}
+    #minimap{width:84px;height:84px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 160px)}
+    .card h1{font-size:27px}
+  }
+  @media (hover:hover) and (pointer:fine){
+    #joy{opacity:.55}
+  }
+</style>
+<style>html{width:100%;max-width:100%;overflow-x:hidden;background:transparent}body{width:100%;max-width:100%;margin:0;padding:0;overflow-x:hidden;background:transparent}*,*::before,*::after{box-sizing:border-box}img,video,canvas,svg,iframe,embed,object{max-width:100%}img,video,canvas{height:auto}pre,table{display:block;max-width:100%;overflow-x:auto}</style></head>
+<body>
+<div id="game"></div>
+<div id="err" style="display: none;"></div>
+
+<div class="hud" id="stats">
+  <div class="big">長度 <span id="len">38</span></div>
+  <div class="small">分數 <span id="score">1010</span> ・ 擊殺 <span id="kills">3</span> ・ 名次 <span id="rank">-</span></div>
+  <div class="small">存活 <span id="time">0:28</span></div>
+</div>
+
+<div class="hud" id="board"><h3>排行榜</h3><ol id="boardList"><li class=""><span>1. <span class="dot" style="background:#9b4dff"></span>紫電</span><span>47</span></li><li class=""><span>2. <span class="dot" style="background:#14c8b0"></span>青龍</span><span>35</span></li><li class=""><span>3. <span class="dot" style="background:#d6336c"></span>莓莓</span><span>29</span></li><li class=""><span>4. <span class="dot" style="background:#2e9bff"></span>藍寶</span><span>26</span></li><li class=""><span>5. <span class="dot" style="background:#4dc3ff"></span>天藍</span><span>26</span></li></ol></div>
+<canvas class="hud" id="minimap" width="208" height="208"></canvas>
+<div class="hud" id="topbtns">
+  <button class="iconbtn" id="pauseBtn" aria-label="暫停">⏸</button>
+  <button class="iconbtn" id="soundBtn" aria-label="音效開關">🔊</button>
+</div>
+<div class="hud" id="warn" style="opacity: 0;">⚠ 快撞到邊界了！</div>
+<div class="hud" id="toast" style="opacity: 0;">擊殺 火火！+150</div>
+
+<div id="joy" aria-label="方向搖桿"><div id="joyKnob"></div></div>
+<button id="boost">加速</button>
+
+<div class="overlay" id="startCard">
+  <div class="card">
+    <h1>貪食蛇大亂鬥 3D</h1>
+    <p>完整版 ・ 你和 12 條電腦蛇在同一座競技場搶食物、拚長度！</p>
+    <div class="rules">
+      🟢 吃光球變長，<b>頭撞到別人的身體就死</b><br>
+      🟢 引誘對手撞你的身體，他死掉會掉一地食物<br>
+      🟢 頭對頭相撞，<b>比較大隻的贏</b><br>
+      🟢 按住<b>加速</b>衝刺（會慢慢變短）<br>
+      🟢 紅色邊界碰到就死，看小地圖別迷路
+    </div>
+    <p>手機：左邊搖桿轉彎，右邊按住加速<br>電腦：滑鼠或方向鍵／WASD 轉彎，空白鍵加速</p>
+    <button class="mainbtn" id="startBtn">開始大亂鬥</button>
+    <button class="subbtn" id="dlBtn1">下載單檔版 game3.html（貼到自己網站玩）</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseCard">
+  <div class="card">
+    <h2>暫停中</h2>
+    <p>休息一下，蛇蛇等你回來。</p>
+    <button class="mainbtn" id="resumeBtn">繼續玩</button>
+    <button class="subbtn" id="restartBtn1">重新開始</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overCard">
+  <div class="card">
+    <h2 id="overTitle">你被擊敗了</h2>
+    <p id="overDesc">你的頭撞上了「綠豆」的身體。</p>
+    <div class="result">
+      <div><b id="rLen">38</b><span>最終長度</span></div>
+      <div><b id="rScore">1010</b><span>分數</span></div>
+      <div><b id="rKills">3</b><span>擊殺</span></div>
+      <div><b id="rTime">0:28</b><span>存活</span></div>
+    </div>
+    <button class="mainbtn" id="againBtn">再來一場</button>
+    <button class="subbtn" id="dlBtn2">下載單檔版 game3.html（貼到自己網站玩）</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var errBox=document.getElementById('err');
+window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='發生錯誤：'+e.message;});
+if(!window.THREE){errBox.style.display='block';errBox.textContent='3D 引擎載入失敗，請重新整理。';return;}
+
+var ARENA=62, FOOD_N=280, MAXSEG=420;
+var BOT_NAMES=['小橘','藍寶','粉粉','阿金','紫電','青龍','小白','火火','綠豆','天藍','莓莓','灰灰'];
+var BOT_COLORS=[0xff8c1a,0x2e9bff,0xff5fa2,0xffd21a,0x9b4dff,0x14c8b0,0xf2f2f2,0xff3b30,0x7ed321,0x4dc3ff,0xd6336c,0x9aa5b1];
+var FOOD_COLORS=[0xffe14d,0x5eff8a,0x4dd8ff,0xff6ec7,0xff9d2e,0xb18cff,0xffffff];
+
+/* ---------- renderer / scene ---------- */
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+if(THREE.sRGBEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+document.getElementById('game').appendChild(renderer.domElement);
+
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x07131f);
+scene.fog=new THREE.Fog(0x07131f,90,190);
+var camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,400);
+camera.position.set(0,46,46);
+
+scene.add(new THREE.HemisphereLight(0xbfe6ff,0x1c3a2a,0.85));
+var sun=new THREE.DirectionalLight(0xfff2d8,1.35);
+sun.position.set(35,55,20);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-45;sun.shadow.camera.right=45;
+sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+sun.shadow.camera.far=160;
+scene.add(sun);scene.add(sun.target);
+var rim=new THREE.DirectionalLight(0x5ee7ff,0.35);rim.position.set(-30,20,-40);scene.add(rim);
+
+/* ground + arena */
+var outer=new THREE.Mesh(new THREE.CircleGeometry(220,48),
+  new THREE.MeshStandardMaterial({color:0x0a2233,roughness:1}));
+outer.rotation.x=-Math.PI/2;outer.position.y=-0.06;scene.add(outer);
+var disc=new THREE.Mesh(new THREE.CircleGeometry(ARENA,72),
+  new THREE.MeshStandardMaterial({color:0x14402e,roughness:0.95}));
+disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;scene.add(disc);
+for(var r=10;r<=60;r+=10){
+  var pts=[];for(var i=0;i<=72;i++){var a=i/72*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,0.03,Math.sin(a)*r));}
+  var ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0x2e7d5b,transparent:true,opacity:0.55}));
+  scene.add(ring);
+}
+var wall=new THREE.Mesh(new THREE.CylinderGeometry(ARENA,ARENA,3.2,72,1,true),
+  new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}));
+wall.position.y=1.6;scene.add(wall);
+var wallTop=new THREE.Mesh(new THREE.TorusGeometry(ARENA,0.22,8,96),
+  new THREE.MeshBasicMaterial({color:0xff5577}));
+wallTop.rotation.x=Math.PI/2;wallTop.position.y=3.2;scene.add(wallTop);
+/* border pillars + outside trees/rocks */
+var pillarGeo=new THREE.CylinderGeometry(0.35,0.5,4.4,6);
+var pillarMat=new THREE.MeshStandardMaterial({color:0xffd76e,emissive:0x664400,roughness:0.5});
+var pillars=new THREE.InstancedMesh(pillarGeo,pillarMat,36);
+var dummy=new THREE.Object3D();
+for(var p=0;p<36;p++){var pa=p/36*Math.PI*2;
+  dummy.position.set(Math.cos(pa)*ARENA,2.2,Math.sin(pa)*ARENA);
+  dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
+  pillars.setMatrixAt(p,dummy.matrix);}
+scene.add(pillars);
+var treeGeo=new THREE.ConeGeometry(2.2,6.5,7);
+var treeMat=new THREE.MeshStandardMaterial({color:0x1d6b46,roughness:0.9});
+var trees=new THREE.InstancedMesh(treeGeo,treeMat,90);
+for(var t=0;t<90;t++){var ta=Math.random()*Math.PI*2,tr=ARENA+8+Math.random()*55;
+  dummy.position.set(Math.cos(ta)*tr,3,Math.sin(ta)*tr);
+  dummy.rotation.set(0,Math.random()*3,0);
+  var ts=0.8+Math.random()*1.1;dummy.scale.set(ts,ts,ts);dummy.updateMatrix();
+  trees.setMatrixAt(t,dummy.matrix);}
+scene.add(trees);
+/* stars */
+(function(){var n=500,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,e=Math.random()*0.9+0.15,rr=180;
+    pos[i*3]=Math.cos(a)*Math.cos(e)*rr;pos[i*3+1]=Math.sin(e)*rr;pos[i*3+2]=Math.sin(a)*Math.cos(e)*rr;}
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfeaff,size:1.4,sizeAttenuation:false})));})();
+
+/* ---------- food ---------- */
+var foods=[];
+var foodMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(0.42,10,8),
+  new THREE.MeshBasicMaterial({color:0xffffff}),FOOD_N+240);
+foodMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(foodMesh);
+var tmpColor=new THREE.Color();
+function foodSlot(){for(var i=0;i<foods.length;i++)if(!foods[i].active)return foods[i];
+  if(foods.length>=FOOD_N+240)return null;
+  var f={x:0,z:0,active:false,scale:1,val:1,phase:Math.random()*6.28};foods.push(f);return f;}
+function spawnFood(x,z,big){
+  var f=foodSlot();if(!f)return;
+  if(x===undefined){var a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*(ARENA-3);
+    x=Math.cos(a)*rr;z=Math.sin(a)*rr;}
+  f.x=x;f.z=z;f.active=true;f.scale=big?1.9:(0.75+Math.random()*0.6);f.val=big?3:1;
+  foodMesh.setColorAt(foods.indexOf(f),tmpColor.setHex(FOOD_COLORS[(Math.random()*FOOD_COLORS.length)|0]));
+  if(foodMesh.instanceColor)foodMesh.instanceColor.needsUpdate=true;
+}
+function drawFood(time){
+  for(var i=0;i<foods.length;i++){var f=foods[i];
+    if(!f.active){dummy.position.set(0,-10,0);dummy.scale.set(0.001,0.001,0.001);}
+    else{dummy.position.set(f.x,0.55+Math.sin(time*3+f.phase)*0.16,f.z);
+      var s=f.scale*(1+Math.sin(time*4+f.phase)*0.12);dummy.scale.set(s,s,s);}
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();foodMesh.setMatrixAt(i,dummy.matrix);}
+  foodMesh.count=foods.length;foodMesh.instanceMatrix.needsUpdate=true;
+}
+
+/* ---------- particles ---------- */
+var PMAX=600,pPos=new Float32Array(PMAX*3),pVel=[],pLife=new Float32Array(PMAX),pIdx=0;
+for(var pi=0;pi<PMAX;pi++){pVel.push([0,0,0]);pPos[pi*3+1]=-20;}
+var pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+var points=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xffe27a,size:0.55,transparent:true,opacity:0.95}));
+scene.add(points);
+function burst(x,z,n,spread){
+  for(var i=0;i<n;i++){var k=pIdx;pIdx=(pIdx+1)%PMAX;
+    pPos[k*3]=x;pPos[k*3+1]=0.8;pPos[k*3+2]=z;
+    var a=Math.random()*6.28,v=(2+Math.random()*6)*(spread||1);
+    pVel[k]=[Math.cos(a)*v,3+Math.random()*5,Math.sin(a)*v];pLife[k]=0.7+Math.random()*0.5;}
+}
+function stepParticles(dt){
+  for(var i=0;i<PMAX;i++){if(pLife[i]<=0)continue;pLife[i]-=dt;
+    pVel[i][1]-=14*dt;
+    pPos[i*3]+=pVel[i][0]*dt;pPos[i*3+1]+=pVel[i][1]*dt;pPos[i*3+2]+=pVel[i][2]*dt;
+    if(pPos[i*3+1]<0.1||pLife[i]<=0){pPos[i*3+1]=-20;pLife[i]=0;}}
+  pGeo.attributes.position.needsUpdate=true;
+}
+
+/* ---------- snakes ---------- */
+var segGeo=new THREE.SphereGeometry(1,14,11);
+function makeSnake(name,color,isPlayer){
+  var mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.38,metalness:0.05});
+  var mesh=new THREE.InstancedMesh(segGeo,mat,MAXSEG);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.castShadow=true;mesh.frustumCulled=false;scene.add(mesh);
+  var base=new THREE.Color(color),dark=base.clone().multiplyScalar(0.72),light=base.clone().lerp(new THREE.Color(0xffffff),0.35);
+  for(var i=0;i<MAXSEG;i++)mesh.setColorAt(i,i===0?light:(i%2?base:dark));
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+  /* eyes */
+  var eyes=new THREE.Group();
+  [-1,1].forEach(function(side){
+    var white=new THREE.Mesh(new THREE.SphereGeometry(0.30,10,8),
+      new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.25}));
+    white.position.set(0.55,0.42,side*0.42);
+    var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8),
+      new THREE.MeshBasicMaterial({color:0x111111}));
+    pupil.position.set(0.80,0.48,side*0.42);
+    eyes.add(white);eyes.add(pupil);
+  });
+  scene.add(eyes);
+  return {name:name,color:color,isPlayer:!!isPlayer,mesh:mesh,eyes:eyes,
+    x:0,z:0,angle:0,target:0,mass:14,alive:true,boost:false,trail:[],segPos:[],
+    aiT:Math.random()*0.3,dropT:0,respawnT:0,wander:Math.random()*6.28};
+}
+function radiusOf(s){return 0.62+Math.min(0.85,s.mass*0.005);}
+function segCount(s){return Math.max(6,Math.min(MAXSEG,Math.round(s.mass)));}
+function placeSnake(s,x,z,angle,mass){
+  s.x=x;s.z=z;s.angle=angle;s.target=angle;s.mass=mass;s.alive=true;s.boost=false;
+  s.trail=[];s.segPos=[];
+  var sp=radiusOf(s)*1.12;
+  for(var i=0;i<segCount(s)*2+30;i++)
+    s.trail.push({x:x-Math.cos(angle)*i*0.22,z:z-Math.sin(angle)*i*0.22});
+  s.mesh.visible=true;s.eyes.visible=true;
+}
+function addTrail(s,nx,nz){
+  var last=s.trail[0],dx=nx-last.x,dz=nz-last.z,d=Math.hypot(dx,dz);
+  while(d>=0.22){
+    var t=0.22/d;
+    s.trail.unshift({x:last.x+dx*t,z:last.z+dz*t});
+    last=s.trail[0];dx=nx-last.x;dz=nz-last.z;d=Math.hypot(dx,dz);
+  }
+  var need=segCount(s)*(radiusOf(s)*1.12)/0.22+24;
+  if(s.trail.length>need)s.trail.length=Math.ceil(need);
+}
+function drawSnake(s){
+  if(!s.alive){s.mesh.visible=false;s.eyes.visible=false;return;}
+  var n=segCount(s),rad=radiusOf(s),spacing=rad*1.12,step=spacing/0.22;
+  s.segPos.length=n;
+  for(var i=0;i<n;i++){
+    var fi=i*step,i0=Math.min(s.trail.length-2,Math.floor(fi)),fr=fi-i0;
+    var a=s.trail[Math.max(0,i0)],b=s.trail[Math.max(0,i0)+1]||a;
+    var x=a.x+(b.x-a.x)*fr,z=a.z+(b.z-a.z)*fr;
+    if(i===0){x=s.x;z=s.z;}
+    s.segPos[i]={x:x,z:z};
+    var taper=i<3?1.06:Math.max(0.35,1-(i/n)*0.55);
+    var rr=rad*taper*(i===0?1.12:1);
+    dummy.position.set(x,rr*0.92,z);dummy.rotation.set(0,0,0);
+    dummy.scale.set(rr,rr*0.92,rr);dummy.updateMatrix();
+    s.mesh.setMatrixAt(i,dummy.matrix);
+  }
+  s.mesh.count=n;s.mesh.instanceMatrix.needsUpdate=true;
+  s.eyes.position.set(s.x,rad*0.92,s.z);
+  s.eyes.rotation.y=-s.angle;
+  var es=rad/0.75;s.eyes.scale.set(es,es,es);
+}
+
+/* ---------- game state ---------- */
+var player=makeSnake('你',0x35d07f,true);
+var bots=BOT_NAMES.map(function(nm,i){return makeSnake(nm,BOT_COLORS[i],false);});
+var snakes=[player].concat(bots);
+var state='menu',score=0,kills=0,playTime=0,shake=0,soundOn=true;
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resetGame(){
+  foods.forEach(function(f){f.active=false;});
+  for(var i=0;i<FOOD_N;i++)spawnFood();
+  placeSnake(player,0,14,-Math.PI/2,14);
+  bots.forEach(function(b,i){
+    var a=i/bots.length*Math.PI*2,rr=26+Math.random()*22;
+    placeSnake(b,Math.cos(a)*rr,Math.sin(a)*rr,a+Math.PI/2,10+Math.random()*26);
+  });
+  score=0;kills=0;playTime=0;shake=0;
+  updateHUD();updateBoard();
+}
+
+/* ---------- audio ---------- */
+var AC=null;
+function beep(freq,dur,type,vol,slide){
+  if(!soundOn)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+    g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+
+/* ---------- AI ---------- */
+function angDiff(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
+function aiThink(s,dt){
+  s.aiT-=dt;if(s.aiT>0)return;s.aiT=0.22+Math.random()*0.15;
+  var distC=Math.hypot(s.x,s.z);
+  if(distC>ARENA-13){s.target=Math.atan2(-s.z,-s.x)+(Math.random()-0.5)*0.5;s.boost=distC>ARENA-7;return;}
+  /* avoid bodies ahead */
+  var px=s.x+Math.cos(s.angle)*6,pz=s.z+Math.sin(s.angle)*6,danger=false;
+  for(var j=0;j<snakes.length&&!danger;j++){var o=snakes[j];
+    if(o===s||!o.alive)continue;
+    for(var k=2;k<o.segPos.length;k+=3){
+      var dx=px-o.segPos[k].x,dz=pz-o.segPos[k].z;
+      if(dx*dx+dz*dz<9){danger=true;break;}
+    }}
+  if(danger){s.target=s.angle+(Math.random()<0.5?1.5:-1.5);s.boost=s.mass>16;return;}
+  /* nearest food */
+  var best=null,bd=1e9;
+  for(var i=0;i<foods.length;i++){var f=foods[i];if(!f.active)continue;
+    var ddx=f.x-s.x,ddz=f.z-s.z,d2=ddx*ddx+ddz*ddz;
+    if(d2<bd){bd=d2;best=f;}}
+  if(best&&bd<900){s.target=Math.atan2(best.z-s.z,best.x-s.x);
+    s.boost=bd>320&&s.mass>22&&Math.random()<0.5;}
+  else{s.wander+=(Math.random()-0.5)*1.2;s.target=s.wander;s.boost=false;}
+  /* chase smaller / flee bigger nearby */
+  for(var m=0;m<snakes.length;m++){var q=snakes[m];
+    if(q===s||!q.alive)continue;
+    var qd=Math.hypot(q.x-s.x,q.z-s.z);
+    if(qd<11&&q.mass>s.mass*1.5){s.target=Math.atan2(s.z-q.z,s.x-q.x);s.boost=s.mass>14;}
+  }
+}
+
+/* ---------- death / eating ---------- */
+var toastEl=document.getElementById('toast'),toastT=null;
+function toast(msg){toastEl.textContent=msg;toastEl.style.opacity=1;
+  clearTimeout(toastT);toastT=setTimeout(function(){toastEl.style.opacity=0;},1600);}
+function killSnake(s,killer,reason){
+  if(!s.alive)return;s.alive=false;
+  for(var i=0;i<s.segPos.length;i+=2)
+    spawnFood(s.segPos[i].x+(Math.random()-0.5)*1.6,s.segPos[i].z+(Math.random()-0.5)*1.6,i%8===0);
+  burst(s.x,s.z,s.isPlayer?70:44,1.4);
+  drawSnake(s);
+  if(s.isPlayer){
+    if(state==='playing'){state='over';shake=reduced?0:0.7;beep(320,0.7,'sawtooth',0.16,60);
+      showOver(killer,reason);}
+    else{s.respawnT=0.5;}
+  }else{
+    s.respawnT=2.5;
+    if(killer===player&&state==='playing'){
+      kills++;score+=150;toast('擊殺 '+s.name+'！+150');beep(660,0.25,'square',0.12,1320);
+      shake=reduced?0:Math.max(shake,0.25);updateHUD();
+    }
+  }
+}
+function fmtTime(sec){var m=Math.floor(sec/60),s=Math.floor(sec%60);return m+':'+(s<10?'0':'')+s;}
+function showOver(killer,reason){
+  document.getElementById('overTitle').textContent=reason==='wall'?'撞到邊界了！':'你被擊敗了';
+  document.getElementById('overDesc').textContent=
+    reason==='wall'?'紅色邊界碰到就死，下次看小地圖早點轉彎。':
+    (killer?('你的頭撞上了「'+killer.name+'」的身體。'):'頭對頭相撞，對方比較大隻。');
+  document.getElementById('rLen').textContent=Math.round(player.mass);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rKills').textContent=kills;
+  document.getElementById('rTime').textContent=fmtTime(playTime);
+  setTimeout(function(){document.getElementById('overCard').classList.remove('hidden');},650);
+}
+
+/* ---------- simulation ---------- */
+function stepSnake(s,dt){
+  if(!s.alive){
+    s.respawnT-=dt;
+    if(s.respawnT<=0&&!s.isPlayer){
+      var a=Math.random()*Math.PI*2,rr=20+Math.random()*30;
+      placeSnake(s,Math.cos(a)*rr,Math.sin(a)*rr,Math.random()*6.28,10+Math.random()*18);
+    }else if(s.respawnT<=0&&s.isPlayer&&state==='menu'){
+      placeSnake(s,0,14,-Math.PI/2,14);
+    }
+    return;
+  }
+  if(!s.isPlayer||state==='menu')aiThink(s,dt);
+  var turn=2.7-Math.min(1.1,s.mass*0.004);
+  var d=angDiff(s.target,s.angle);
+  s.angle+=Math.max(-turn*dt,Math.min(turn*dt,d));
+  var boosting=s.boost&&s.mass>11;
+  var speed=boosting?19.5:11;
+  s.x+=Math.cos(s.angle)*speed*dt;
+  s.z+=Math.sin(s.angle)*speed*dt;
+  addTrail(s,s.x,s.z);
+  if(boosting){
+    s.mass-=1.1*dt;s.dropT-=dt;
+    if(s.dropT<=0){s.dropT=0.28;
+      var tail=s.segPos[s.segPos.length-1];
+      if(tail)spawnFood(tail.x,tail.z,false);}
+    if(Math.random()<0.6)burst(s.x-Math.cos(s.angle)*1.2,s.z-Math.sin(s.angle)*1.2,1,0.35);
+  }
+  /* eat */
+  var rad=radiusOf(s),eatR=rad+0.75;
+  for(var i=0;i<foods.length;i++){var f=foods[i];if(!f.active)continue;
+    var dx=f.x-s.x,dz=f.z-s.z;
+    if(dx*dx+dz*dz<eatR*eatR){
+      f.active=false;s.mass+=0.42*f.val;
+      if(s.isPlayer&&state==='playing'){score+=10*f.val;beep(880+Math.random()*240,0.07,'sine',0.05);
+        burst(f.x,f.z,3,0.4);updateHUD();}
+      /* keep ambient food topped up */
+      var active=0;for(var j=0;j<foods.length;j++)if(foods[j].active)active++;
+      if(active<FOOD_N)spawnFood();
+    }}
+}
+function checkCollisions(){
+  for(var i=0;i<snakes.length;i++){var s=snakes[i];if(!s.alive)continue;
+    if(Math.hypot(s.x,s.z)>ARENA-0.4){killSnake(s,null,'wall');continue;}
+    for(var j=0;j<snakes.length;j++){var o=snakes[j];
+      if(o===s||!o.alive)continue;
+      /* head vs head */
+      var hd=Math.hypot(s.x-o.x,s.z-o.z);
+      if(hd<radiusOf(s)+radiusOf(o)){
+        if(s.mass>o.mass*1.12){killSnake(o,s,'head');}
+        else if(o.mass>s.mass*1.12){killSnake(s,o,'head');break;}
+        continue;
+      }
+      var rr=radiusOf(o)+radiusOf(s)*0.55,hit=false;
+      for(var k=3;k<o.segPos.length;k++){
+        var dx=s.x-o.segPos[k].x,dz=s.z-o.segPos[k].z;
+        if(dx*dx+dz*dz<rr*rr){hit=true;break;}
+      }
+      if(hit){killSnake(s,o,'body');break;}
+    }
+  }
+}
+
+/* ---------- HUD ---------- */
+var el={len:document.getElementById('len'),score:document.getElementById('score'),
+  kills:document.getElementById('kills'),rank:document.getElementById('rank'),
+  time:document.getElementById('time'),board:document.getElementById('boardList'),
+  warn:document.getElementById('warn')};
+function rankOf(){var sorted=snakes.filter(function(s){return s.alive;})
+  .sort(function(a,b){return b.mass-a.mass;});
+  return sorted.indexOf(player)+1;}
+function updateHUD(){
+  el.len.textContent=Math.round(player.mass);
+  el.score.textContent=score;el.kills.textContent=kills;
+  el.rank.textContent=player.alive?rankOf()+' / '+snakes.filter(function(s){return s.alive;}).length:'-';
+  el.time.textContent=fmtTime(playTime);
+}
+function updateBoard(){
+  var sorted=snakes.filter(function(s){return s.alive;})
+    .sort(function(a,b){return b.mass-a.mass;}).slice(0,5);
+  el.board.innerHTML=sorted.map(function(s,i){
+    var hex='#'+s.color.toString(16).padStart(6,'0');
+    return '<li class="'+(s.isPlayer?'me':'')+'"><span>'+(i+1)+'. <span class="dot" style="background:'+hex+'"></span>'+s.name+'</span><span>'+Math.round(s.mass)+'</span></li>';
+  }).join('');
+}
+var mm=document.getElementById('minimap').getContext('2d');
+function drawMinimap(){
+  var S=208,C=S/2,scale=C/(ARENA+4);
+  mm.clearRect(0,0,S,S);
+  mm.beginPath();mm.arc(C,C,ARENA*scale,0,6.29);
+  mm.fillStyle='rgba(20,64,46,.85)';mm.fill();
+  mm.strokeStyle='#ff5577';mm.lineWidth=3;mm.stroke();
+  snakes.forEach(function(s){if(!s.alive)return;
+    mm.beginPath();mm.arc(C+s.x*scale,C+s.z*scale,s.isPlayer?7:4.5,0,6.29);
+    mm.fillStyle='#'+s.color.toString(16).padStart(6,'0');mm.fill();
+    if(s.isPlayer){mm.strokeStyle='#fff';mm.lineWidth=2.5;mm.stroke();}
+  });
+}
+
+/* ---------- input ---------- */
+var joy=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyId=null;
+function joyMove(e){
+  var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=42;
+  if(d>max){dx*=max/d;dy*=max/d;}
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
+  if(d>9)player.target=Math.atan2(dy,dx);
+}
+joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);e.preventDefault();});
+joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;
+  knob.style.transform='translate(-50%,-50%)';}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+
+var boostBtn=document.getElementById('boost');
+function setBoost(on){player.boost=on;boostBtn.classList.toggle('on',on);}
+boostBtn.addEventListener('pointerdown',function(e){setBoost(true);e.preventDefault();});
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+  boostBtn.addEventListener(ev,function(){setBoost(false);});});
+
+/* mouse steer + touch drag on canvas */
+var dragStart=null;
+renderer.domElement.addEventListener('pointermove',function(e){
+  if(state!=='playing')return;
+  if(e.pointerType==='mouse'){
+    player.target=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2);
+  }else if(dragStart){
+    var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+    if(Math.hypot(dx,dy)>14)player.target=Math.atan2(dy,dx);
+  }
+});
+renderer.domElement.addEventListener('pointerdown',function(e){
+  dragStart={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',function(){dragStart=null;});
+
+var KEYDIR={ArrowUp:-Math.PI/2,KeyW:-Math.PI/2,ArrowDown:Math.PI/2,KeyS:Math.PI/2,
+  ArrowLeft:Math.PI,KeyA:Math.PI,ArrowRight:0,KeyD:0};
+document.addEventListener('keydown',function(e){
+  if(KEYDIR[e.code]!==undefined){player.target=KEYDIR[e.code];e.preventDefault();}
+  if(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight'){setBoost(true);e.preventDefault();}
+  if(e.code==='KeyP'||e.code==='Escape')togglePause();
+  if(e.code==='Enter'){if(state==='menu')startGame();else if(state==='over')startGame();}
+});
+document.addEventListener('keyup',function(e){
+  if(e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')setBoost(false);});
+
+/* ---------- buttons / flow ---------- */
+function startGame(){
+  resetGame();state='playing';
+  document.getElementById('startCard').classList.add('hidden');
+  document.getElementById('overCard').classList.add('hidden');
+  document.getElementById('pauseCard').classList.add('hidden');
+  beep(523,0.12,'square',0.1);setTimeout(function(){beep(784,0.16,'square',0.1);},110);
+  toast('吃光球變大，引誘對手撞你！');
+}
+function togglePause(){
+  if(state==='playing'){state='paused';document.getElementById('pauseCard').classList.remove('hidden');}
+  else if(state==='paused'){state='playing';document.getElementById('pauseCard').classList.add('hidden');}
+}
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('againBtn').addEventListener('click',startGame);
+document.getElementById('restartBtn1').addEventListener('click',startGame);
+document.getElementById('resumeBtn').addEventListener('click',togglePause);
+document.getElementById('pauseBtn').addEventListener('click',togglePause);
+var soundBtn=document.getElementById('soundBtn');
+soundBtn.addEventListener('click',function(){soundOn=!soundOn;
+  soundBtn.textContent=soundOn?'🔊':'🔇';if(soundOn)beep(880,0.1,'sine',0.1);});
+
+/* download a standalone single-file copy for the player's own website */
+function downloadSingleFile(){
+  var clone=document.documentElement.cloneNode(true);
+  var cv=clone.querySelector('#game canvas');if(cv)cv.remove();
+  var err=clone.querySelector('#err');if(err){err.style.display='none';err.textContent='';}
+  var start=clone.querySelector('#startCard');if(start)start.classList.remove('hidden');
+  ['#overCard','#pauseCard'].forEach(function(sel){
+    var n=clone.querySelector(sel);if(n)n.classList.add('hidden');});
+  var scripts=clone.querySelectorAll('script[src]');
+  scripts.forEach(function(sc){
+    if(sc.getAttribute('src').indexOf('three')>=0)
+      sc.setAttribute('src','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+  });
+  var html='<!DOCTYPE html>\n'+clone.outerHTML;
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='game3.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast('已下載 game3.html，整份蓋過去就能玩');
+}
+document.getElementById('dlBtn1').addEventListener('click',downloadSingleFile);
+document.getElementById('dlBtn2').addEventListener('click',downloadSingleFile);
+
+addEventListener('resize',function(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+/* ---------- main loop ---------- */
+resetGame();
+var last=performance.now(),hudT=0,camPos=new THREE.Vector3(0,46,60);
+function frame(now){
+  requestAnimationFrame(frame);
+  try{
+    var dt=Math.min(0.05,(now-last)/1000);last=now;
+    var time=now/1000;
+    if(state!=='paused'){
+      if(state==='playing')playTime+=dt;
+      snakes.forEach(function(s){stepSnake(s,dt);});
+      snakes.forEach(drawSnake);
+      checkCollisions();
+      stepParticles(dt);
+      drawFood(time);
+      wall.material.opacity=0.13+Math.sin(time*2.4)*0.05;
+      /* camera follow */
+      var focus=player.alive?player:{x:0,z:0,mass:20};
+      var zoom=1+Math.min(0.55,focus.mass*0.0022);
+      var portrait=innerHeight>innerWidth;
+      var h=(portrait?52:38)*zoom,back=(portrait?26:24)*zoom;
+      var tx=focus.x,tz=focus.z+back;
+      if(state==='menu'){var ma=time*0.12;tx=Math.cos(ma)*34;tz=Math.sin(ma)*34;h=40;}
+      camPos.x+=(tx-camPos.x)*Math.min(1,dt*3.2);
+      camPos.y+=(h-camPos.y)*Math.min(1,dt*3.2);
+      camPos.z+=(tz-camPos.z)*Math.min(1,dt*3.2);
+      camera.position.copy(camPos);
+      if(shake>0){shake-=dt*1.6;
+        camera.position.x+=(Math.random()-0.5)*shake*2.2;
+        camera.position.y+=(Math.random()-0.5)*shake*2.2;}
+      camera.lookAt(focus.x,0,focus.z-(portrait?4:2));
+      sun.position.set(focus.x+35,55,focus.z+20);
+      sun.target.position.set(focus.x,0,focus.z);
+      /* warnings + hud refresh */
+      var nearWall=state==='playing'&&player.alive&&Math.hypot(player.x,player.z)>ARENA-9;
+      el.warn.style.opacity=nearWall?1:0;
+      hudT-=dt;
+      if(hudT<=0){hudT=0.25;updateHUD();updateBoard();drawMinimap();}
+    }
+    renderer.render(scene,camera);
+  }catch(e){
+    errBox.style.display='block';errBox.textContent='發生錯誤：'+e.message;
+  }
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+</body></html>
