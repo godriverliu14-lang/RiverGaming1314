@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>井字遊戲｜RiverGaming1314</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:linear-gradient(135deg,#713f12,#172554);font-family:"Microsoft JhengHei","PingFang TC",sans-serif;padding:16px}
+  .card{background:#fff;padding:24px 20px;border-radius:24px;text-align:center;width:min(94vw,420px);
+        box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  h1{font-size:38px;margin:4px 0 2px;color:#92400e}
+  #msg{font-size:22px;margin:8px 0;font-weight:bold;color:#334155;min-height:30px}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px auto;max-width:330px}
+  .cell{aspect-ratio:1;border:0;border-radius:18px;background:#fef3c7;font-size:56px;font-weight:bold;
+        cursor:pointer;color:#334155;padding:0;line-height:1}
+  .cell:active{transform:scale(.96)}
+  .cell.o{color:#ec4899}.cell.x{color:#0284c7}
+  .cell.win{background:#fde68a;outline:4px solid #f59e0b}
+  .score{font-size:18px;color:#475569;margin:6px 0}
+  .score b{font-size:22px}
+  button.act{font-size:21px;padding:12px 26px;margin:10px 6px 4px;border:0;border-radius:999px;
+        background:#d97706;color:#fff;font-weight:bold}
+  button.act:active{transform:scale(.97)}
+  .links a{display:inline-block;margin:10px 6px 0;font-size:18px;color:#0369a1;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⭕ 井字遊戲 ❌</h1>
+  <p id="msg">你先下，點格子下 ⭕</p>
+  <div class="board" id="board"></div>
+  <p class="score">你贏 <b id="sw">0</b>　電腦贏 <b id="sl">0</b>　平手 <b id="sd">0</b></p>
+  <button class="act" onclick="reset()">重新開始</button>
+  <div class="links">
+    <a href="index.html">🏠 回首頁</a>
+    <a href="game1.html">🔢 猜數字</a>
+    <a href="game3.html">🐍 貪食蛇</a>
+  </div>
+</div>
+<script>
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board=Array(9).fill(''),over=false,score={w:0,l:0,d:0};
+const boardEl=document.getElementById('board'),msgEl=document.getElementById('msg');
+function winner(b){
+  for(const L of LINES){const[a,c,d]=L;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return{w:b[a],line:L}}
+  return b.every(v=>v)?{w:'draw',line:[]}:null;
+}
+function aiMove(b){
+  const empty=b.map((v,i)=>v?'':i).filter(v=>v!=='');
+  for(const p of['X','O']){for(const i of empty){b[i]=p;const win=winner(b)&&winner(b).w===p;b[i]='';if(win)return i}}
+  if(!b[4])return 4;
+  const corners=[0,2,6,8].filter(i=>!b[i]);
+  if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+function render(winLine){
+  boardEl.innerHTML='';
+  board.forEach((v,i)=>{
+    const btn=document.createElement('button');
+    btn.className='cell'+(v==='O'?' o':v==='X'?' x':'')+(winLine&&winLine.includes(i)?' win':'');
+    btn.textContent=v==='O'?'⭕':v==='X'?'❌':'';
+    btn.setAttribute('aria-label','第'+(i+1)+'格');
+    btn.onclick=()=>play(i);
+    boardEl.appendChild(btn);
+  });
+  document.getElementById('sw').textContent=score.w;
+  document.getElementById('sl').textContent=score.l;
+  document.getElementById('sd').textContent=score.d;
+}
+function finish(r){
+  over=true;
+  if(r.w==='O'){score.w++;msgEl.textContent='🎉 你贏了！太強了'}
+  else if(r.w==='X'){score.l++;msgEl.textContent='電腦贏了，再來一局！'}
+  else{score.d++;msgEl.textContent='平手！勢均力敵'}
+  render(r.line);
+}
+function play(i){
+  if(over||board[i])return;
+  board[i]='O';
+  let r=winner(board);
+  if(r)return finish(r);
+  render();
+  msgEl.textContent='電腦思考中…';
+  setTimeout(()=>{
+    board[aiMove(board)]='X';
+    r=winner(board);
+    if(r)return finish(r);
+    msgEl.textContent='換你下 ⭕';
+    render();
+  },350);
+}
+function reset(){
+  board=Array(9).fill('');over=false;
+  msgEl.textContent='你先下，點格子下 ⭕';
+  render();
+}
+render();
+</script>
+</body>
+</html>

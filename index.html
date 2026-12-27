@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RiverGaming1314 小遊戲大廳</title>
-<meta name="description" content="RiverGaming1314 的小遊戲大廳：猜數字、打怪獸、貪食蛇大亂鬥，點開就能玩。">
+<meta name="description" content="RiverGaming1314 的小遊戲大廳：猜數字、打怪獸、貪食蛇大亂鬥、井字遊戲，點開就能玩。">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;background:#0b1026;color:#f1f5f9}
@@ -15,7 +15,8 @@
      background:linear-gradient(90deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{margin:0 0 10px;font-size:clamp(16px,4vw,20px);color:#cbd5e1}
   .games{display:grid;grid-template-columns:1fr;gap:18px;max-width:1080px;margin:18px auto 8px;padding:0 16px}
-  @media(min-width:760px){.games{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:640px){.games{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1080px){.games{grid-template-columns:repeat(4,1fr)}}
   .card{background:#151d3d;border:1px solid #2b3a6b;border-radius:22px;overflow:hidden;
         box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;flex-direction:column}
   .card img{width:100%;aspect-ratio:600/340;object-fit:cover;display:block}
@@ -28,6 +29,7 @@
   .pink{background:linear-gradient(90deg,#ec4899,#f472b6)}
   .purple{background:linear-gradient(90deg,#7c3aed,#a855f7)}
   .green{background:linear-gradient(90deg,#16a34a,#4ade80);color:#052e16}
+  .amber{background:linear-gradient(90deg,#d97706,#f59e0b)}
   footer{text-align:center;color:#94a3b8;padding:26px 16px 38px;font-size:15px;line-height:1.7}
   footer a{color:#7dd3fc}
 </style>
@@ -66,6 +68,15 @@
         <h2>🐍 貪食蛇大亂鬥</h2>
         <p>3D 貪食蛇跟電腦蛇搶食物，越吃越長，排行榜等你來衝第一名！</p>
         <a class="play green" href="game3.html">開始玩 ▶</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <img src="images/tictac.svg" alt="井字遊戲圖">
+      <div class="card-body">
+        <h2>⭕ 井字遊戲</h2>
+        <p>跟電腦對戰圈圈叉叉，電腦會擋你也會想辦法贏，看你能不能連成一線！</p>
+        <a class="play amber" href="game4.html">開始玩 ▶</a>
       </div>
     </section>
   </main>
