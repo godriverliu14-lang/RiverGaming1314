@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜數字｜RiverGaming1314</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:linear-gradient(135deg,#831843,#172554);font-family:"Microsoft JhengHei","PingFang TC",sans-serif;padding:16px}
+  .card{background:#fff;padding:28px 24px;border-radius:24px;text-align:center;width:min(92vw,400px);
+        box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .card img{width:100%;border-radius:16px;display:block}
+  h1{font-size:40px;margin:14px 0 6px;color:#831843}
+  #msg{font-size:22px;margin:8px 0}
+  input{font-size:28px;width:130px;text-align:center;padding:10px;border:2px solid #f9a8d4;border-radius:14px}
+  button{font-size:22px;padding:12px 26px;margin:10px 6px 4px;border:0;border-radius:999px;background:#ec4899;color:#fff;font-weight:bold}
+  button:active{transform:scale(.97)}
+  #count{color:#64748b;font-size:17px}
+  .links a{display:inline-block;margin:8px 6px 0;font-size:18px;color:#0369a1;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="images/guess.svg" alt="猜數字遊戲圖">
+  <h1>猜數字</h1>
+  <p id="msg">請輸入 1 到 10</p>
+  <input id="guess" type="number" min="1" max="10" inputmode="numeric"><br>
+  <button onclick="check()">猜</button>
+  <button onclick="reset()">重新開始</button>
+  <p id="count">猜了 0 次</p>
+  <div class="links">
+    <a href="index.html">🏠 回首頁</a>
+    <a href="game2.html">👾 打怪獸</a>
+    <a href="game3.html">🐍 貪食蛇</a>
+  </div>
+</div>
+<script>
+let target=Math.floor(Math.random()*10)+1,times=0;
+function check(){
+  let g=+document.getElementById('guess').value,m=document.getElementById('msg');
+  if(!g||g<1||g>10){m.innerText='請輸入 1 到 10 喔';return}
+  times++;
+  document.getElementById('count').innerText='猜了 '+times+' 次';
+  m.innerText=g===target?'🎉 答對了！':g>target?'太大了':'太小了';
+}
+function reset(){
+  target=Math.floor(Math.random()*10)+1;times=0;
+  document.getElementById('msg').innerText='請輸入 1 到 10';
+  document.getElementById('count').innerText='猜了 0 次';
+  document.getElementById('guess').value='';
+}
+</script>
+</body>
+</html>
