@@ -16,20 +16,22 @@
   .sub{margin:0 0 10px;font-size:clamp(16px,4vw,20px);color:#cbd5e1}
   .games{display:grid;grid-template-columns:1fr;gap:18px;max-width:1080px;margin:18px auto 8px;padding:0 16px}
   @media(min-width:640px){.games{grid-template-columns:repeat(2,1fr)}}
-  @media(min-width:1080px){.games{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:1080px){.games{grid-template-columns:repeat(2,1fr);max-width:900px}}
   .card{background:#151d3d;border:1px solid #2b3a6b;border-radius:22px;overflow:hidden;
         box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;flex-direction:column}
   .card img{width:100%;aspect-ratio:600/340;object-fit:cover;display:block}
   .card-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
   .card h2{margin:0;font-size:25px}
   .card p{margin:0;color:#cbd5e1;font-size:16px;line-height:1.55;flex:1}
-  .play{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;
+  .play{display:block;background:linear-gradient(90deg,#0284c7,#38bdf8);text-align:center;text-decoration:none;color:#fff;font-weight:bold;
         font-size:20px;padding:14px;border-radius:999px;margin-top:6px}
   .play:active{transform:scale(.98)}
   .pink{background:linear-gradient(90deg,#ec4899,#f472b6)}
   .purple{background:linear-gradient(90deg,#7c3aed,#a855f7)}
   .green{background:linear-gradient(90deg,#16a34a,#4ade80);color:#052e16}
   .amber{background:linear-gradient(90deg,#d97706,#f59e0b)}
+  .zone{text-align:center;font-size:30px;margin:22px 0 2px}.new{background:#f59e0b;color:#451a03;font-size:15px;padding:3px 10px;border-radius:999px;vertical-align:middle}
+  .soon{max-width:900px;margin:26px auto 0;padding:0 16px;text-align:center;color:#cbd5e1;font-size:18px;line-height:1.7}
   footer{text-align:center;color:#94a3b8;padding:26px 16px 38px;font-size:15px;line-height:1.7}
   footer a{color:#7dd3fc}
 </style>
@@ -43,13 +45,14 @@
     </div>
   </header>
 
+  <h2 class="zone">🎮 遊戲大廳</h2>
   <main class="games">
     <section class="card">
       <img src="images/guess.svg" alt="猜數字遊戲圖">
       <div class="card-body">
         <h2>🔢 猜數字</h2>
         <p>心裡想一個 1 到 10 的數字，你猜得到嗎？太大了、太小了，看你幾次猜中！</p>
-        <a class="play pink" href="game1.html">開始玩 ▶</a>
+        <a class="play" href="game1.html">開始玩 ▶</a>
       </div>
     </section>
 
@@ -58,7 +61,7 @@
       <div class="card-body">
         <h2>👾 打怪獸</h2>
         <p>紫色小怪獸來了！一直點牠，把牠的血打光光，看你手速有多快！</p>
-        <a class="play purple" href="game2.html">開始玩 ▶</a>
+        <a class="play" href="game2.html">開始玩 ▶</a>
       </div>
     </section>
 
@@ -67,7 +70,7 @@
       <div class="card-body">
         <h2>🐍 貪食蛇大亂鬥</h2>
         <p>3D 貪食蛇跟電腦蛇搶食物，越吃越長，排行榜等你來衝第一名！</p>
-        <a class="play green" href="game3.html">開始玩 ▶</a>
+        <a class="play" href="game3.html">開始玩 ▶</a>
       </div>
     </section>
 
@@ -76,19 +79,20 @@
       <div class="card-body">
         <h2>⭕ 井字遊戲</h2>
         <p>跟電腦對戰圈圈叉叉，電腦會擋你也會想辦法贏，看你能不能連成一線！</p>
-        <a class="play amber" href="game4.html">開始玩 ▶</a>
+        <a class="play" href="game4.html">開始玩 ▶</a>
       </div>
     </section>
     <section class="card">
       <img src="images/zodiac.svg" alt="12星座圖鑑圖">
       <div class="card-body">
-        <h2>✨ 12星座圖鑑</h2>
+        <h2>✨ 12星座圖鑑 <span class="new">最新上架</span></h2>
         <p>12 個星座男版、女版星座圖，照火象、土象、風象、水象分類看！</p>
-        <a class="play purple" href="zodiac.html">看圖鑑 ▶</a>
+        <a class="play" href="zodiac.html">看圖鑑 ▶</a>
       </div>
     </section>
   </main>
 
+  <p class="soon">🚀 新遊戲預告：更多小遊戲製作中，敬請期待！</p>
   <footer>
     RiverGaming1314 小遊戲大廳<br>
     更多影片看 <a href="https://www.youtube.com/@RiverGaming1314">RiverGaming YouTube 頻道</a>
